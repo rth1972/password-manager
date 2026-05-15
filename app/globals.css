@@ -1,38 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #ffffff;
-  --surface: #f8f9fa;
-  --surface-hover: #e9ecef;
-  --border: #dee2e6;
-  --accent: #6366f1;
-  --accent-hover: #4f52d6;
+  --bg: #19171c;
+  --surface: #242424;
+  --surface-hover: #353535;
+  --border: #505050;
+  --accent: #f3ba40;
+  --accent-hover: #ffd83c;
+  --accent-danger: #ef4444;
+  --accent-danger-hover: #dc2626;
+  --accent-success: #22c55e;
+  --text: #e8eaf0;
+  --text-muted: #cccccc;
+  --text-subtle: #bebebe;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+[data-theme="light"] {
+  --bg: #f5f3f0;
+  --surface: #ffffff;
+  --surface-hover: #f0ede8;
+  --border: #e0dcd5;
+  --accent: #d4a017;
+  --accent-hover: #f3ba40;
   --accent-danger: #ef4444;
   --accent-danger-hover: #dc2626;
   --accent-success: #22c55e;
   --text: #1a1a2e;
-  --text-muted: #6c757d;
-  --text-subtle: #adb5bd;
+  --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
   --radius: 10px;
   --radius-sm: 6px;
   --shadow: 0 4px 24px rgba(0,0,0,0.08);
 }
 
-[data-theme="dark"] {
-  --bg: #0f1117;
-  --surface: #1a1d27;
-  --surface-hover: #22263a;
-  --border: #2a2d3e;
-  --accent: #6366f1;
-  --accent-hover: #4f52d6;
-  --accent-danger: #ef4444;
-  --accent-danger-hover: #dc2626;
-  --accent-success: #22c55e;
-  --text: #e8eaf0;
-  --text-muted: #7c8099;
-  --text-subtle: #4a4e66;
-  --shadow: 0 4px 24px rgba(0,0,0,0.4);
-}
+
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -99,7 +103,7 @@ body {
 }
 
 .sidebar-nav-item:hover { background: var(--surface-hover); color: var(--text); }
-.sidebar-nav-item.active { background: rgba(99,102,241,0.15); color: var(--accent); }
+.sidebar-nav-item.active { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
 
 .sidebar-count {
   margin-left: auto;
@@ -142,17 +146,17 @@ body {
 
 .search-input {
   width: 100%;
-  background: var(--bg);
+  background: var(--surface-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 9px 14px 9px 38px;
   color: var(--text);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.search-input:focus { border-color: var(--accent); }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .search-input::placeholder { color: var(--text-muted); }
 
 .content {
@@ -175,7 +179,7 @@ body {
   transition: background 0.15s, opacity 0.15s;
 }
 
-.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary { background: var(--accent); color: #353535; font-weight: 600; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-danger { background: var(--accent-danger); color: #fff; }
 .btn-danger:hover { background: var(--accent-danger-hover); }
@@ -216,12 +220,13 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(99,102,241,0.15);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
   flex-shrink: 0;
+  color: var(--accent);
 }
 
 .entry-info { flex: 1; min-width: 0; }
@@ -284,17 +289,17 @@ body {
 
 .form-input {
   width: 100%;
-  background: var(--bg);
+  background: var(--surface-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--text);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.form-input:focus { border-color: var(--accent); }
+.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .form-input::placeholder { color: var(--text-subtle); }
 
 .password-field { position: relative; }

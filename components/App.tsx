@@ -68,7 +68,7 @@ function pwStrength(pw: string): HealthInfo {
   if (/[0-9]/.test(pw))        score += 20;
   if (/[^A-Za-z0-9]/.test(pw)) score += 20;
   const label = score >= 80 ? "Strong" : score >= 60 ? "Good" : score >= 40 ? "Fair" : score >= 20 ? "Weak" : "Very Weak";
-  const color = score >= 80 ? "#22c55e" : score >= 60 ? "#6366f1" : score >= 40 ? "#eab308" : score >= 20 ? "#f97316" : "#ef4444";
+  const color = score >= 80 ? "#22c55e" : score >= 60 ? "#f3ba40" : score >= 40 ? "#eab308" : score >= 20 ? "#f97316" : "#ef4444";
   return { score, label, color, warnings: [] };
 }
 
@@ -86,21 +86,22 @@ function generatePassphrase(wordCount = 4): string {
 // ── Theme hook — persists to localStorage ─────────────────────────────────────
 
 function useTheme() {
-  // Initialise synchronously from localStorage so there's no flash.
-  // Falls back to "light" if nothing is stored (new default).
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
-    return (localStorage.getItem("theme") as Theme) ?? "light";
+    if (typeof window === "undefined") return "dark";
+    return (localStorage.getItem("theme") as Theme) ?? "dark";
   });
 
-  // Apply to <html> and save whenever theme changes
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
     localStorage.setItem("theme", theme);
   }, [theme]);
 
   const toggle = useCallback(() => {
-    setThemeState(t => t === "light" ? "dark" : "light");
+    setThemeState(t => t === "dark" ? "light" : "dark");
   }, []);
 
   return { theme, toggle };
