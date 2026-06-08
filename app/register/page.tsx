@@ -2,26 +2,39 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { Lock, Eye, EyeOff, Check } from "lucide-react";
+
+function pwStrength(pw: string): { score: number; label: string; color: string } {
+  let s = 0;
+  if (pw.length >= 8)          s++;
+  if (pw.length >= 14)         s++;
+  if (/[A-Z]/.test(pw))        s++;
+  if (/[0-9]/.test(pw))        s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  const i = Math.max(0, s - 1);
+  return {
+    score: s,
+    label: ["Very Weak", "Weak", "Fair", "Good", "Strong"][i],
+    color: ["#ef4444", "#f97316", "#eab308", "#22c55e", "#6366f1"][i],
+  };
+}
 
 export default function RegisterPage() {
-  const [email, setEmail] = useState("");
+  const [name, setName]         = useState("");
+  const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [showPw, setShowPw]     = useState(false);
+  const [error, setError]       = useState("");
+  const [success, setSuccess]   = useState(false);
+  const [loading, setLoading]   = useState(false);
+  const router                  = useRouter();
+
+  const strength = password ? pwStrength(password) : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters");
-      setLoading(false);
-      return;
-    }
 
     try {
       const res = await fetch("/api/register", {
@@ -31,7 +44,8 @@ export default function RegisterPage() {
       });
 
       if (res.ok) {
-        router.push("/login");
+        setSuccess(true);
+        setTimeout(() => router.push("/login"), 1200);
       } else {
         const data = await res.json();
         setError(data.error || "Registration failed");
@@ -44,112 +58,122 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ background: "var(--bg)" }} suppressHydrationWarning>
-      {/* Left - Branding */}
-      <div className="hidden md:flex md:flex-col md:flex-1 justify-center items-center p-12 text-white relative overflow-hidden">
-        <Image src="/bg.jpg" alt="" fill sizes="50vw" className="object-cover" priority />
-        <div className="absolute inset-0 z-10" style={{ background: "rgba(26,24,31,0.92)" }} />
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", padding: 24 }}>
+      <div style={{ width: "100%", maxWidth: 400 }}>
 
-        <div className="relative z-20 text-center max-w-[400px]">
-          <svg width="56" height="56" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" className="mx-auto mb-6">
-            <defs>
-              <linearGradient id="reg-lock" x1="0" y1="0" x2="28" y2="28">
-                <stop offset="0%" stopColor="#f4d157" />
-                <stop offset="100%" stopColor="#ea9322" />
-              </linearGradient>
-            </defs>
-            <rect width="28" height="28" rx="6" fill="#242424" />
-            <rect x="0.5" y="0.5" width="27" height="27" rx="6" stroke="url(#reg-lock)" strokeOpacity="0.5" />
-            <path d="M14 6a4 4 0 00-4 4v2H8v10h12V12h-2v-2a4 4 0 00-4-4zm-2 6h4v-2a2 2 0 00-4 0v2z" fill="url(#reg-lock)" />
-          </svg>
-
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#f3ba40]/30 text-xs font-semibold text-[#f3ba40] mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#f3ba40]" />
-            Password Manager
+        {/* Logo */}
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 14, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "var(--shadow)" }}>
+            <Lock size={24} color="var(--accent)" />
           </div>
-
-          <h1 className="text-3xl font-black tracking-tight leading-[1.15] mb-3">
-            Get started free
-          </h1>
-          <p className="text-sm text-white/60 leading-relaxed">
-            Create your account and take control of your passwords.
-          </p>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--text)", margin: 0 }}>Create your vault</h1>
+          <p style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 6 }}>Set up your password manager account</p>
         </div>
-      </div>
 
-      {/* Right - Form */}
-      <div className="flex-1 flex items-center justify-center p-6 relative" style={{ background: "var(--surface)" }}>
-        <div className="w-full max-w-[380px]">
-          <div className="mb-8">
-            <svg width="32" height="32" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-4">
-              <defs>
-                <linearGradient id="reg-sm" x1="0" y1="0" x2="28" y2="28">
-                  <stop offset="0%" stopColor="#f4d157" />
-                  <stop offset="100%" stopColor="#ea9322" />
-                </linearGradient>
-              </defs>
-              <rect width="28" height="28" rx="6" fill="#242424" />
-              <rect x="0.5" y="0.5" width="27" height="27" rx="6" stroke="url(#reg-sm)" strokeOpacity="0.5" />
-              <path d="M14 6a4 4 0 00-4 4v2H8v10h12V12h-2v-2a4 4 0 00-4-4zm-2 6h4v-2a2 2 0 00-4 0v2z" fill="url(#reg-sm)" />
-            </svg>
-            <h2 className="text-xl font-bold tracking-tight" style={{ color: "var(--text)" }}>
-              Create Account
-            </h2>
-            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-              Get started with your password manager
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label className="form-label">Name (optional)</label>
-              <input className="form-input" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Email</label>
-              <input className="form-input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Password</label>
-              <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min 8 characters" required />
-            </div>
-
-            {error && (
-              <div className="px-3.5 py-2.5 rounded-lg mb-4 text-sm" style={{ background: "rgba(239,68,68,0.1)", border: "1px solid var(--accent-danger)", color: "var(--accent-danger)" }}>
-                {error}
+        {/* Card */}
+        <div className="card" style={{ padding: 28 }}>
+          {success ? (
+            <div style={{ textAlign: "center", padding: "20px 0" }}>
+              <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(34,197,94,0.12)", border: "1px solid #22c55e", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+                <Check size={22} color="#22c55e" />
               </div>
-            )}
+              <p style={{ fontSize: 15, fontWeight: 600, color: "var(--text)", margin: 0 }}>Account created!</p>
+              <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 6 }}>Redirecting to login…</p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label className="form-label">Name <span style={{ color: "var(--text-subtle)" }}>(optional)</span></label>
+                <input
+                  className="form-input"
+                  type="text"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder="Your name"
+                  autoFocus
+                />
+              </div>
 
-            <button type="submit" className="btn btn-primary w-full py-3 text-[15px] mt-2 flex items-center justify-center gap-2" disabled={loading} style={{ opacity: loading ? 0.6 : 1 }}>
-              {loading ? (
-                <>
-                  <span className="w-4 h-4 rounded-full border-2" style={{ borderColor: "rgba(53,53,53,0.3)", borderTopColor: "#353535", animation: "spin 1s linear infinite" }} />
-                  Creating account...
-                </>
-              ) : (
-                "Create Account"
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input
+                  className="form-input"
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Password</label>
+                <div style={{ position: "relative" }}>
+                  <input
+                    className="form-input"
+                    type={showPw ? "text" : "password"}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="Min 12 characters"
+                    required
+                    style={{ paddingRight: 44 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw(v => !v)}
+                    style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", display: "flex", padding: 4 }}
+                  >
+                    {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                {strength && (
+                  <div style={{ marginTop: 8 }}>
+                    <div style={{ height: 4, background: "var(--border)", borderRadius: 2, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${(strength.score / 5) * 100}%`, background: strength.color, borderRadius: 2, transition: "width 0.3s, background 0.3s" }} />
+                    </div>
+                    <div style={{ fontSize: 11, color: strength.color, marginTop: 4 }}>{strength.label}</div>
+                  </div>
+                )}
+                <div style={{ fontSize: 11, color: "var(--text-subtle)", marginTop: 6, lineHeight: 1.5 }}>
+                  Must be 12+ characters with uppercase, a number, and a symbol.
+                </div>
+              </div>
+
+              {error && (
+                <div style={{ background: "rgba(239,68,68,0.08)", border: "1px solid var(--accent-danger)", borderRadius: "var(--radius-sm)", padding: "10px 14px", fontSize: 13, color: "var(--accent-danger)", marginBottom: 16 }}>
+                  {error}
+                </div>
               )}
-            </button>
-          </form>
 
-          <div className="mt-6 pt-6 text-center" style={{ borderTop: "1px solid var(--border)" }}>
-            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-              {"Already have an account? "}
-              <a href="/login" className="font-semibold no-underline" style={{ color: "var(--accent)" }}>
-                Sign in
-              </a>
-            </p>
-          </div>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={loading}
+                style={{ width: "100%", justifyContent: "center", padding: "11px 16px", fontSize: 15, opacity: loading ? 0.65 : 1, marginTop: 4 }}
+              >
+                {loading ? (
+                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 15, height: 15, borderRadius: "50%", border: "2px solid rgba(53,53,53,0.3)", borderTopColor: "#353535", animation: "spin 0.8s linear infinite", display: "inline-block" }} />
+                    Creating account…
+                  </span>
+                ) : "Create Account"}
+              </button>
+            </form>
+          )}
         </div>
+
+        {/* Footer link */}
+        {!success && (
+          <p style={{ textAlign: "center", fontSize: 13, color: "var(--text-muted)", marginTop: 20 }}>
+            Already have an account?{" "}
+            <a href="/login" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>
+              Sign in
+            </a>
+          </p>
+        )}
       </div>
 
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
